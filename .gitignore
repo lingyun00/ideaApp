@@ -1,0 +1,13 @@
+# Rust / Tauri build output (huge — 4.7G+)
+/src-tauri/target/
+
+# Node dependencies
+/node_modules/
+
+# macOS
+.DS_Store
+
+# IDE / local tooling
+/.idea/
+/.aone_copilot/
+/.claude/

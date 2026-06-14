@@ -1,0 +1,36 @@
+# Make src-tauri its own workspace root with an explicit resolver. Without this,
+# `cargo metadata` (which tauri-cli runs on every `tauri dev`/`build`) can emit a
+# "virtual workspace defaulting to resolver 1" warning that some tauri-cli versions
+# treat as a hard error. Pinning resolver = "2" (the edition-2021 default) removes it
+# and also stops a parent folder's workspace from accidentally absorbing this crate.
+[workspace]
+resolver = "2"
+
+[package]
+name = "ideas-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "macos-private-api", "image-png"] }
+tauri-plugin-shell = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# objc2 ecosystem — the actively-maintained ObjC bindings that Tauri v2 itself uses.
+# Replaces the now-deprecated `cocoa`/`objc` crates.
+#   - NSWindow: floating/collection-behavior setters + NSWindowStyleMask
+#   - NSPanel:  we re-class the main window into an NSPanel so we can give it the
+#               NonactivatingPanel style mask — the key to floating over fullscreen
+#               apps WITHOUT activating our app (which would switch Spaces).
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSWindow", "NSPanel"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

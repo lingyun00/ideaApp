@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>想法池</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== PAGE: Capture ===== -->
+    <div class="page page-capture active" id="pageCaptureEl">
+      <div class="capture-center">
+        <div class="capture-box">
+          <textarea id="input" class="capture-input" placeholder="你在想什么…" rows="2"></textarea>
+          <div class="tag-input-area" id="tagArea">
+            <div class="tag-pills" id="tagPills"></div>
+            <input type="text" id="tagInput" class="tag-add-input" placeholder="# 标签">
+          </div>
+          <div class="tag-suggestions" id="tagSuggestions"></div>
+          <div class="capture-foot">
+            <span class="capture-hint">⌘↵ 保存</span>
+            <button class="btn-cancel" id="cancelEditBtn" hidden>取消</button>
+            <button class="btn-save" id="saveBtn">保存</button>
+          </div>
+        </div>
+        <div class="preview-row" id="previewRow"></div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: Browse ===== -->
+    <div class="page page-browse" id="pageBrowseEl">
+      <div class="browse-bar" id="browseBar">
+        <input type="text" id="searchInput" class="search-box" placeholder="搜索…">
+        <div class="browse-actions">
+          <button class="icon-btn" id="trashBtn" title="回收站">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+            <span class="badge" id="trashBadge" hidden>0</span>
+          </button>
+          <button class="icon-btn" id="darkModeBtn" title="主题">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="pills" id="statusPills">
+          <button class="pill active" data-status="all">全部</button>
+          <button class="pill" data-status="pending">待处理</button>
+          <button class="pill" data-status="tracking">跟进中</button>
+          <button class="pill" data-status="done">已完成</button>
+        </div>
+        <button class="btn-clear-done" id="clearDoneBtn" hidden>清除已完成</button>
+      </div>
+      <div class="tag-bar" id="tagChips"></div>
+      <div class="list" id="ideasList"></div>
+    </div>
+  </div>
+
+  <script src="tauri-global.js"></script>
+  <script src="tauri-clipboard-iife.js"></script>
+  <script src="tauri-shortcut-iife.js"></script>
+  <script src="tauri-shell-iife.js"></script>
+  <script src="tauri-notification-iife.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
