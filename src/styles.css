@@ -67,15 +67,18 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
 .mode-capture .capture-foot{display:none}
 /* Solid card — translucency removed (a faint see-through read worse than none). */
 .mode-capture .capture-box{border-color:transparent;box-shadow:0 12px 40px -12px rgba(0,0,0,0.35)}
-.mode-capture .capture-box:focus-within{border-color:transparent;box-shadow:0 12px 40px -12px rgba(0,0,0,0.35),0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+.mode-capture .capture-box:focus-within{border-color:transparent;box-shadow:0 12px 40px -12px rgba(0,0,0,0.35)}
 
 /* ========================================
    CAPTURE PAGE - Ultra minimal
    ======================================== */
+@property --cap-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes cap-spin{to{--cap-ang:360deg}}
 .capture-center{
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:20px;
   -webkit-app-region:drag;
+  isolation:isolate; /* contain the glow pseudo-elements' negative z-index */
 }
 .capture-box{
   width:100%;max-width:356px;
@@ -84,11 +87,34 @@ html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFo
   box-shadow:0 8px 28px -8px rgba(0,0,0,0.14),0 2px 8px -3px rgba(0,0,0,0.08);
   -webkit-app-region:no-drag;
   transition:border-color .2s,box-shadow .2s,transform .2s;
+  position:relative; /* anchor for the flowing-glow pseudo-elements */
 }
-/* Gentle focus — a soft accent edge + a touch more lift, no loud ring */
+/* ===== Apple-Intelligence flowing glow — focus only ===== */
+/* The colour REPLACES the border instead of wrapping a second frame around it:
+   ::before is the gradient masked to a thin ring sitting flush on the card's
+   outline (so it reads as the border itself, not an extra outer box); ::after is
+   the same gradient blurred behind the card for a soft halo. Idle = invisible. */
+.capture-box::before,.capture-box::after{
+  content:'';position:absolute;inset:-1px;border-radius:16px;pointer-events:none;
+  background:conic-gradient(from var(--cap-ang),#0a84ff,#5e5ce6,#bf5af2,#ff2d92,#ff9f0a,#64d2ff,#0a84ff);
+  opacity:0;transition:opacity .3s;
+}
+/* the colour edge — masked to a 2px ring flush with the card outline */
+.capture-box::before{
+  z-index:1;padding:2px;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+/* soft halo — same gradient, blurred, behind the card */
+.capture-box::after{z-index:-1;filter:blur(14px)}
+.capture-box:focus-within::before{opacity:1;animation:cap-spin 5.5s linear infinite}
+.capture-box:focus-within::after{opacity:.55;animation:cap-spin 5.5s linear infinite}
+/* Focus state: drop the purple edge/ring — the glow is the focus signal now */
 .capture-box:focus-within{
-  border-color:color-mix(in srgb,var(--accent) 50%,var(--border));
-  box-shadow:0 12px 32px -8px rgba(0,0,0,0.18),0 0 0 4px var(--accent-dim);
+  border-color:transparent;
+  box-shadow:0 12px 32px -8px rgba(0,0,0,0.18);
 }
 .capture-box.drag-over{border-color:var(--accent);background:var(--accent-dim)}
 
